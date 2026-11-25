@@ -1,38 +1,24 @@
-\# Testbed
+# FetchKit Testbed
 
+## Purpose
 
+This directory contains the controlled FetchKit sample project used to evaluate StaleMate. StaleMate compares a baseline source snapshot with a changed snapshot and identifies documentation sections that may have become outdated.
 
-\## Purpose
+## Staleness Rule
 
+A documentation section is considered stale when following it literally would fail or mislead the reader after the source or configuration change.
 
+Additive optional parameters, private or internal renames, and changes to code that the documentation does not describe are not considered stale unless they change documented behavior.
 
-This repository contains a controlled dataset for evaluating StaleMate, a tool that identifies outdated documentation after source code and configuration changes.
+The documentation corpus is kept identical across test cases. Each case changes only the relevant source or configuration files.
 
+## Directory Structure
 
+- `base/`: Original FetchKit source code, configuration, and documentation.
+- `cases/`: Before/after snapshots for individual labeled changes.
+- `split.json`: Development and held-out case assignments (created in the dataset task).
+- `check_labels.py`: Dataset label and structure validation (created in the dataset task).
 
-\## Staleness Rule
+## FetchKit Components
 
-
-
-A documentation section is considered stale if following it literally would now fail or mislead the reader.
-
-
-
-Additive optional parameters, private or internal renames, and changes to code that the documentation never describes are not considered stale.
-
-
-
-The documentation files remain identical in every test case. Only the source code and configuration files change.
-
-
-
-\## Dataset Structure
-
-
-
-\- base/: Original source code, configuration, and documentation.
-
-\- cases/: Individual test cases containing modified files and ground-truth labels.
-
-\- split.json: Development and held-out dataset assignments.
-
+The sample package contains HTTP request helpers, response parsing, configuration loading, and a small in-memory cache lookup helper. It uses Python's standard library and does not require a live service to inspect or validate the testbed.
