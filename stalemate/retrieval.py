@@ -8,6 +8,7 @@ from typing import Any
 
 _TOKEN_RE = re.compile(r"[A-Za-z][A-Za-z0-9]*")
 _SEMANTIC_FIELDS = {"kind", "returns", "default", "annotation", "value", "bases", "decorators"}
+_CONTAINER_FIELDS = {"args", "keywords"}
 _IGNORED_FIELDS = {"body", "signature", "line", "line_before", "line_after"}
 
 
@@ -26,7 +27,7 @@ def _append_relevant_value(value: Any, terms: list[str], parent_key: str | None 
             child = value[key]
             if key in _SEMANTIC_FIELDS or parent_key in {"args", "keywords"}:
                 terms.extend(tokenize_text(str(key)))
-            if key in _SEMANTIC_FIELDS or parent_key in {"args", "keywords"}:
+            if key in _SEMANTIC_FIELDS or key in _CONTAINER_FIELDS or parent_key in {"args", "keywords"}:
                 _append_relevant_value(child, terms, key)
     elif isinstance(value, (list, tuple)):
         for child in value:
