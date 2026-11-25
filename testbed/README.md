@@ -4,29 +4,29 @@ This directory contains the controlled source snapshot and documentation corpus 
 
 ## Layout
 
-- `base/` — unchanged reference snapshot, including the four Markdown documents.
-- `cases/<case-id>/after/` — only the file(s) changed by that case, using their original paths relative to the base snapshot.
-- `cases/<case-id>/labels.json` — ground-truth change type, changed-file paths, and stale documentation section IDs.
-- `split.json` — deterministic development and held-out case assignments.
-- `check_labels.py` — standard-library validator for the complete dataset.
+- \`base/\` — unchanged reference snapshot, including the four Markdown documents.
+- \`cases/<case-id>/after/\` — only the file(s) changed by that case, using their original paths relative to the base snapshot.
+- \`cases/<case-id>/labels.json\` — ground-truth change type, changed-file paths, and stale documentation section IDs.
+- \`split.json\` — deterministic development and held-out case assignments.
+- \`check_labels.py\` — standard-library validator for the complete dataset.
 
-A case is reconstructed by overlaying its `after/` files on `base/`. Files not present under a case's `after/` directory are unchanged from the base snapshot.
+A case is reconstructed by overlaying its \`after/\` files on \`base/\`. Files not present under a case's \`after/\` directory are unchanged from the base snapshot.
 
 ## Case coverage
 
-The 15 cases cover renamed parameters and functions, removed behavior, changed defaults, added parameters, configuration-contract changes, and four harmless changes. Cases 12–15 are negative examples and intentionally have empty `stale_sections`.
+The 15 cases cover renamed parameters and functions, removed behavior, changed defaults, added parameters, configuration-contract changes, and four harmless changes. Cases 12–15 are negative examples and intentionally have empty \`stale_sections\`.
 
-Cases 08 and 09 change configuration keys or values that the sample runtime does not read for those behaviors. They represent changes to the documented configuration contract, not runtime behavior changes. Case 11 changes `base_url`, which is read by the URL-normalization helper and therefore changes the host used for relative requests.
+Cases 08 and 09 change configuration keys or values that the sample runtime does not read for those behaviors. They represent changes to the documented configuration contract, not runtime behavior changes. Case 11 changes \`base_url\`, which is read by the URL-normalization helper and therefore changes the host used for relative requests.
 
-Case 04 removes the `cache_get` helper while retaining the module file. Case 13 changes only a docstring. Case 14 adds an optional `verify` parameter that is intentionally unused and undocumented. Case 15 renames a private helper and updates its internal call sites.
+Case 04 removes the \`cache_get\` helper while retaining the module file. Case 13 changes only a docstring. Case 14 adds an optional \`verify\` parameter that is intentionally unused and undocumented. Case 15 renames a private helper and updates its internal call sites.
 
 ## Validation
 
 From this directory, run:
 
-```powershell
+\`\`\`powershell
 python check_labels.py
-```
+\`\`\`
 
 The validator checks the exact 15-case inventory, case snapshots and changed-file paths, expected labels, documentation section references, deterministic split coverage, and the four harmless negative labels.
 
@@ -34,15 +34,47 @@ The validator checks the exact 15-case inventory, case snapshots and changed-fil
 
 From the repository root, run:
 
-```powershell
+\`\`\`powershell
 python -m stalemate.baseline --testbed testbed --output results/baseline
-```
+\`\`\`
 
 The baseline compares extracted source-change identifiers (plus changed JSON configuration keys and scalar values) against exact, case-insensitive identifier tokens in each level-two Markdown section. Snake case, camel case, punctuation, and letter case are normalized into tokens. A section is a candidate when at least one token matches; its score is the number of distinct matched tokens. The baseline does not use semantic similarity, labels, or hybrid rules.
 
 The command writes:
 
-- `results/baseline/predictions.json` — per-case changed identifiers, candidate section IDs, match evidence, and scores.
-- `results/baseline/metrics.json` — aggregate and per-case section-level confusion counts and rates.
+- \`results/baseline/predictions.json\` — per-case changed identifiers, candidate section IDs, match evidence, and scores.
+- \`results/baseline/metrics.json\` — aggregate and per-case section-level confusion counts and rates.
 
-The evaluation universe is every level-two section indexed from the four Markdown documents in `base/docs`. For each case, every section is classified once as positive (stale) or negative (not stale). Thus TN counts sections absent from both the prediction and ground truth, and all cases use the same fixed section universe. Generated result files are reproducible artifacts and are not committed by default.
+The evaluation universe is every level-two section indexed from the four Markdown documents in \`base/docs\`. For each case, every section is classified once as positive (stale) or negative (not stale). Thus TN counts sections absent from both the prediction and ground truth, and all cases use the same fixed section universe. Generated result files are reproducible artifacts and are not committed by default.
+
+## TF-IDF retrieval
+
+The retrieval component indexes the same level-two Markdown sections but ranks them using lexical similarity rather than exact identifier overlap. Each source-change record is converted into its own query using the changed symbol, change type, file path, and relevant old/new signature or configuration values. AST body and signature dumps are excluded from query construction.
+
+The implementation uses only the Python standard library:
+
+- Tokenization splits snake_case and camelCase and normalizes case and punctuation.
+- Term frequency is weighted as \`1 + ln(count)\`.
+- Smoothed inverse document frequency is \`ln((1 + N) / (1 + df)) + 1\`, where \`N\` is the number of indexed sections and \`df\` is the number of sections containing the term.
+- Candidate scores are cosine similarity between the query and section TF-IDF vectors.
+- Results include the score, matched terms, and each matched term's contribution to the cosine score. Zero-overlap sections are omitted, and ties are broken by section ID.
+
+Example use from the repository root:
+
+\`\`\`python
+from stalemate.baseline import index_markdown_sections
+from stalemate.retrieval import TfidfRetriever, change_to_query
+
+sections = index_markdown_sections("testbed/base/docs")
+retriever = TfidfRetriever(sections)
+query = change_to_query({
+    "file_path": "src/fetchkit/client.py",
+    "symbol": "get.timeout",
+    "change_type": "parameter_default_changed",
+    "old_value": {"default": "30"},
+    "new_value": {"default": "60"},
+})
+candidates = retriever.retrieve(query, threshold=0.0, top_k=5)
+\`\`\`
+
+The default threshold is \`0.0\`, which retains every section with non-zero lexical similarity; \`top_k\` is unlimited unless supplied. These are transparent retrieval defaults, not values optimized against the labels. If a stricter threshold or candidate limit is selected later, select it using development cases only and keep the held-out cases untouched. Retrieval candidates are evidence for later rule-based/hybrid decisions; this module does not decide whether documentation is stale.
