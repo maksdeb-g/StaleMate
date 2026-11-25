@@ -247,6 +247,16 @@ class HybridDecisionTests(unittest.TestCase):
         self.assertFalse(any(item["flag"] for item in decisions))
         self.assertTrue(all(item["classification"] == "not_stale" for item in decisions))
 
+
+    def test_generic_token_fragment_does_not_match_unrelated_function(self):
+        changes = [{
+            "symbol": "unknown_api",
+            "change_type": "function_removed",
+            "old_value": "unknown_api",
+        }]
+        decisions = decide_sections(self.sections, changes)
+        self.assertFalse(any(item["flag"] for item in decisions))
+
     def test_multiple_sections_can_be_flagged_for_one_change(self):
         sections = [
             section("docs/a.md#Timeout", "The timeout default is 30."),

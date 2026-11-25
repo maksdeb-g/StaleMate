@@ -39,6 +39,19 @@ def _section_tokens(section: dict[str, str]) -> set[str]:
     return _tokens(section.get("heading", "") + " " + section.get("text", ""))
 
 
+
+def _mentions_identifier(section: dict[str, str], identifier: str) -> bool:
+    """Match a complete identifier, not a generic fragment such as api in unknown_api."""
+    if not identifier:
+        return False
+    content = section.get("heading", "") + "\n" + section.get("text", "")
+    return re.search(
+        rf"(?<![A-Za-z0-9_]){re.escape(identifier)}(?![A-Za-z0-9_])",
+        content,
+        flags=re.IGNORECASE,
+    ) is not None
+
+
 def _change_names(change: dict[str, Any]) -> tuple[str, str, str]:
     symbol = str(change.get("symbol") or "")
     old_value = change.get("old_value")
@@ -156,9 +169,8 @@ def _rule_for_change(
     file_name_tokens = _tokens(change.get("file_path", ""))
 
     if change_type in {"function_renamed", "function_removed", "function_added"}:
-        names = old_tokens | new_tokens | symbol_tokens
-        # Require a documented name, not merely generic file-path overlap.
-        matched = sorted(names & text_tokens)
+        names = [name for name in (old_name, new_name, symbol) if name]
+        matched = sorted({name for name in names if _mentions_identifier(section, name)})
         if matched:
             return {
                 "rule_id": "documented_function_contract_changed",
@@ -172,8 +184,8 @@ def _rule_for_change(
         "parameter_renamed", "parameter_removed", "parameter_kind_changed",
         "parameter_default_changed",
     }:
-        names = _tokens(parameter_name) | old_tokens | new_tokens
-        matched = sorted(names & text_tokens)
+        names = [name for name in (parameter_name, old_name, new_name) if name]
+        matched = sorted({name for name in names if _mentions_identifier(section, name)})
         if matched:
             return {
                 "rule_id": (
@@ -190,7 +202,7 @@ def _rule_for_change(
     if change_type == "parameter_added":
         new_value = change.get("new_value")
         required = isinstance(new_value, dict) and new_value.get("default") is None
-        if required and function_name and function_name in text_tokens:
+        if required and function_name and _mentions_identifier(section, function_name):
             return {
                 "rule_id": "required_parameter_added",
                 "action": "flag",
@@ -208,7 +220,8 @@ def _rule_for_change(
         key_tokens = _tokens(key)
         old_key = change.get("old_key")
         new_key = change.get("new_key")
-        matched = sorted((key_tokens | _tokens(old_key) | _tokens(new_key)) & text_tokens)
+        keys = [name for name in (key, str(old_key or ""), str(new_key or "")) if name]
+        matched = sorted({name for name in keys if _mentions_identifier(section, name)})
         if matched:
             return {
                 "rule_id": (
@@ -223,8 +236,8 @@ def _rule_for_change(
             }
 
     if change_type in {"behavior_removed", "retry_behavior_removed", "retry_support_removed"}:
-        names = symbol_tokens | _tokens(change.get("old_value"))
-        matched = sorted(names & text_tokens)
+        names = [symbol, str(change.get("old_value") or "")]
+        matched = sorted({name for name in names if _mentions_identifier(section, name)})
         if matched:
             return {
                 "rule_id": "documented_behavior_removed",
