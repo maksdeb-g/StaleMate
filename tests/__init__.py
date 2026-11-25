@@ -1,0 +1,1 @@
+"""StaleMate test suite."""
