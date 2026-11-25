@@ -259,8 +259,8 @@ class HybridDecisionTests(unittest.TestCase):
 
     def test_multiple_sections_can_be_flagged_for_one_change(self):
         sections = [
-            section("docs/a.md#Timeout", "The timeout default is 30."),
-            section("docs/b.md#Timeout details", "timeout is configurable."),
+            section("docs/a.md#Timeout", "The get function timeout default is 30."),
+            section("docs/b.md#Timeout details", "The get function timeout is configurable."),
         ]
         changes = [{
             "symbol": "get.timeout",
