@@ -1,0 +1,12 @@
+{
+  "case_id": "02_rename_parse",
+  "change_type": "function_rename",
+  "changed_files": [
+    "src/fetchkit/parsing.py"
+  ],
+  "stale_sections": [
+    "docs/README.md#Quick start",
+    "docs/usage.md#Parsing responses",
+    "docs/faq.md#Why does parsing fail?"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "case_id": "14_harmless_verify_param",
+  "change_type": "undocumented_optional_parameter",
+  "changed_files": [
+    "src/fetchkit/client.py"
+  ],
+  "stale_sections": []
+}

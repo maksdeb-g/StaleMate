@@ -1,0 +1,8 @@
+{
+  "case_id": "12_harmless_local_var",
+  "change_type": "local_variable_rename",
+  "changed_files": [
+    "src/fetchkit/client.py"
+  ],
+  "stale_sections": []
+}

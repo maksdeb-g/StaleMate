@@ -1,0 +1,8 @@
+{
+  "case_id": "13_harmless_docstring",
+  "change_type": "docstring_only_change",
+  "changed_files": [
+    "src/fetchkit/client.py"
+  ],
+  "stale_sections": []
+}

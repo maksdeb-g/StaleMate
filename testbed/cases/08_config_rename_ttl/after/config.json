@@ -1,1 +1,1 @@
-{"timeout": 30, "retries": 3, "cache_ttl": 300, "base_url": "https://api.example.com"}
+{"timeout": 30, "retries": 3, "cache_lifetime": 300, "base_url": "https://api.example.com"}

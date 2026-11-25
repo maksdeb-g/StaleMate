@@ -1,0 +1,10 @@
+{
+  "case_id": "01_rename_timeout",
+  "change_type": "parameter_rename",
+  "changed_files": [
+    "src/fetchkit/client.py"
+  ],
+  "stale_sections": [
+    "docs/usage.md#Timeouts"
+  ]
+}

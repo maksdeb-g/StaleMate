@@ -1,0 +1,10 @@
+{
+  "case_id": "09_config_timeout",
+  "change_type": "configuration_value_change",
+  "changed_files": [
+    "config.json"
+  ],
+  "stale_sections": [
+    "docs/config.md#timeout"
+  ]
+}

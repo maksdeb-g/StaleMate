@@ -1,0 +1,10 @@
+{
+  "case_id": "07_post_required_headers",
+  "change_type": "required_parameter_added",
+  "changed_files": [
+    "src/fetchkit/client.py"
+  ],
+  "stale_sections": [
+    "docs/usage.md#Sending data with POST"
+  ]
+}
