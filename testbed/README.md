@@ -83,7 +83,7 @@ The default threshold is \`0.0\`, which retains every section with non-zero lexi
 
 The hybrid component combines structured source-change records, the Markdown section index, optional exact-identifier baseline candidates, and TF-IDF retrieval evidence. It applies deterministic rules only when a change is matched to content actually present in a documentation section.
 
-Explicit rules cover documented function/parameter renames or removals, changed parameter defaults, newly required parameters, documented behavior removal, and configuration key/value changes. Harmless local-variable, docstring/comment-only, optional-parameter, and private-helper rename changes are treated as suppressors.
+Explicit rules cover documented function renames/removals, parameter renames/removals/kind/default changes (requiring both the owning function and parameter to appear in the same section), newly required parameters, documented behavior removal, and configuration key/value changes. Harmless local-variable, docstring/comment-only, optional-parameter, and private-helper rename changes are treated as suppressors.
 
 Decision precedence is fixed:
 

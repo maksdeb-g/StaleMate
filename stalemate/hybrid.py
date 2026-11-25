@@ -186,7 +186,12 @@ def _rule_for_change(
     }:
         names = [name for name in (parameter_name, old_name, new_name) if name]
         matched = sorted({name for name in names if _mentions_identifier(section, name)})
-        if matched:
+        # A parameter name can be shared by unrelated methods. Require its
+        # owning function to be documented in the same section as well.
+        function_is_documented = bool(
+            function_name and _mentions_identifier(section, function_name)
+        )
+        if matched and function_is_documented:
             return {
                 "rule_id": (
                     "documented_default_changed"
