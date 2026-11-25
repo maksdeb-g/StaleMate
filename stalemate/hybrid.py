@@ -76,6 +76,43 @@ def _is_private_rename(change: dict[str, Any]) -> bool:
     )
 
 
+
+def _private_rename_pair_indices(changes: list[dict[str, Any]]) -> set[int]:
+    """Pair private function removals/additions only when their structure is unique."""
+    removed: dict[tuple[str, str], list[int]] = {}
+    added: dict[tuple[str, str], list[int]] = {}
+
+    def fingerprint(value: Any) -> tuple[str, str] | None:
+        if not isinstance(value, dict) or value.get("kind") != "function":
+            return None
+        body = value.get("body")
+        signature = value.get("signature")
+        if not isinstance(body, str) or not isinstance(signature, dict):
+            return None
+        return body, str(signature.get("args", ""))
+
+    for index, change in enumerate(changes):
+        change_type = change.get("change_type")
+        symbol = str(change.get("symbol") or "").rsplit(".", 1)[-1]
+        if not symbol.startswith("_"):
+            continue
+        if change_type == "function_removed":
+            key = fingerprint(change.get("old_value"))
+            if key:
+                removed.setdefault(key, []).append(index)
+        elif change_type == "function_added":
+            key = fingerprint(change.get("new_value"))
+            if key:
+                added.setdefault(key, []).append(index)
+
+    paired: set[int] = set()
+    for key in set(removed) & set(added):
+        if len(removed[key]) == len(added[key]) == 1:
+            paired.update(removed[key])
+            paired.update(added[key])
+    return paired
+
+
 def _is_optional_parameter_addition(change: dict[str, Any]) -> bool:
     if change.get("change_type") != "parameter_added":
         return False
@@ -256,12 +293,20 @@ def decide_sections(
     baseline = _normalize_baseline(baseline_candidates)
     retrieval = _normalize_retrieval(retrieval_results)
     decisions = []
+    private_rename_pairs = _private_rename_pair_indices(changes)
 
     for section in sorted(sections, key=lambda item: item["section_id"]):
         section_id = section["section_id"]
         rule_evidence = []
         for change_index, change in enumerate(changes):
             evidence = _rule_for_change(change, section)
+            if change_index in private_rename_pairs:
+                evidence = {
+                    "rule_id": "harmless_private_helper_rename",
+                    "action": "suppress",
+                    "confidence": "high",
+                    "reason": "a uniquely matched private function removal/addition pair is treated as a private rename",
+                }
             if evidence:
                 rule_evidence.append({
                     "change_index": change_index,

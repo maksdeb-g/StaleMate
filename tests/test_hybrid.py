@@ -154,6 +154,41 @@ class HybridDecisionTests(unittest.TestCase):
             item["classification"] == "not_stale" for item in decisions
         ))
 
+
+    def test_private_removed_and_added_pair_is_suppressed(self):
+        old_function = {
+            "kind": "function",
+            "body": "Return(value=Name(id='url'))",
+            "signature": {"args": "arguments"},
+        }
+        new_function = {
+            "kind": "function",
+            "body": "Return(value=Name(id='url'))",
+            "signature": {"args": "arguments"},
+        }
+        changes = [
+            {"symbol": "_normalize_url", "change_type": "function_removed",
+             "old_value": old_function},
+            {"symbol": "_build_url", "change_type": "function_added",
+             "new_value": new_function},
+        ]
+        retrieval = [{
+            "change_index": 0,
+            "candidates": [{
+                "section_id": "docs/faq.md#General",
+                "score": 0.95,
+                "matched_terms": ["url"],
+            }],
+        }]
+        decisions = decide_sections(
+            self.sections, changes, retrieval_results=retrieval
+        )
+        self.assertFalse(any(item["flag"] for item in decisions))
+        self.assertEqual(
+            next(d for d in decisions if d["section_id"] == "docs/faq.md#General")["evidence_level"],
+            "suppressed",
+        )
+
     def test_retrieval_only_evidence_is_review_not_stale(self):
         retrieval = [{
             "change_index": 0,
