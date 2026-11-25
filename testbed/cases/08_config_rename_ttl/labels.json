@@ -1,0 +1,10 @@
+{
+  "case_id": "08_config_rename_ttl",
+  "change_type": "configuration_key_rename",
+  "changed_files": [
+    "config.json"
+  ],
+  "stale_sections": [
+    "docs/config.md#cache_ttl"
+  ]
+}

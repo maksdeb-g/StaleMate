@@ -1,0 +1,10 @@
+{
+  "case_id": "03_remove_retries",
+  "change_type": "parameter_and_behavior_removal",
+  "changed_files": [
+    "src/fetchkit/client.py"
+  ],
+  "stale_sections": [
+    "docs/usage.md#Retries"
+  ]
+}

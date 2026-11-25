@@ -1,0 +1,10 @@
+{
+  "case_id": "06_default_retries",
+  "change_type": "default_value_change",
+  "changed_files": [
+    "src/fetchkit/client.py"
+  ],
+  "stale_sections": [
+    "docs/usage.md#Retries"
+  ]
+}

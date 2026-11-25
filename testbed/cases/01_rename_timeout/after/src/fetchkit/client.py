@@ -10,13 +10,13 @@ def _normalize(url):
 def build_headers(token, user_agent="fetchkit"):
     return {"Authorization": f"Bearer {token}", "User-Agent": user_agent}
 
-def get(url, timeout=30, retries=3):
+def get(url, request_timeout=30, retries=3):
     """Fetch a URL, retrying on failure."""
     url = _normalize(url)
     last_error = None
     for _ in range(retries):
         try:
-            with urllib.request.urlopen(url, timeout=timeout) as resp:
+            with urllib.request.urlopen(url, timeout=request_timeout) as resp:
                 return resp.read()
         except OSError as err:
             last_error = err

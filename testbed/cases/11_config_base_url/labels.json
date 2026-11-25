@@ -1,0 +1,11 @@
+{
+  "case_id": "11_config_base_url",
+  "change_type": "configuration_value_change",
+  "changed_files": [
+    "config.json"
+  ],
+  "stale_sections": [
+    "docs/config.md#base_url",
+    "docs/faq.md#Where do requests go?"
+  ]
+}

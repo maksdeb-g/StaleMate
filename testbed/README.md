@@ -1,24 +1,31 @@
 # FetchKit Testbed
 
-## Purpose
+This directory contains the controlled source snapshot and documentation corpus used to evaluate StaleMate.
 
-This directory contains the controlled FetchKit sample project used to evaluate StaleMate. StaleMate compares a baseline source snapshot with a changed snapshot and identifies documentation sections that may have become outdated.
+## Layout
 
-## Staleness Rule
+- `base/` — unchanged reference snapshot, including the four Markdown documents.
+- `cases/<case-id>/after/` — only the file(s) changed by that case, using their original paths relative to the base snapshot.
+- `cases/<case-id>/labels.json` — ground-truth change type, changed-file paths, and stale documentation section IDs.
+- `split.json` — deterministic development and held-out case assignments.
+- `check_labels.py` — standard-library validator for the complete dataset.
 
-A documentation section is considered stale when following it literally would fail or mislead the reader after the source or configuration change.
+A case is reconstructed by overlaying its `after/` files on `base/`. Files not present under a case's `after/` directory are unchanged from the base snapshot.
 
-Additive optional parameters, private or internal renames, and changes to code that the documentation does not describe are not considered stale unless they change documented behavior.
+## Case coverage
 
-The documentation corpus is kept identical across test cases. Each case changes only the relevant source or configuration files.
+The 15 cases cover renamed parameters and functions, removed behavior, changed defaults, added parameters, configuration-contract changes, and four harmless changes. Cases 12–15 are negative examples and intentionally have empty `stale_sections`.
 
-## Directory Structure
+Cases 08 and 09 change configuration keys or values that the sample runtime does not read for those behaviors. They represent changes to the documented configuration contract, not runtime behavior changes. Case 11 changes `base_url`, which is read by the URL-normalization helper and therefore changes the host used for relative requests.
 
-- `base/`: Original FetchKit source code, configuration, and documentation.
-- `cases/`: Before/after snapshots for individual labeled changes.
-- `split.json`: Development and held-out case assignments (created in the dataset task).
-- `check_labels.py`: Dataset label and structure validation (created in the dataset task).
+Case 04 removes the `cache_get` helper while retaining the module file. Case 13 changes only a docstring. Case 14 adds an optional `verify` parameter that is intentionally unused and undocumented. Case 15 renames a private helper and updates its internal call sites.
 
-## FetchKit Components
+## Validation
 
-The sample package contains HTTP request helpers, response parsing, configuration loading, and a small in-memory cache lookup helper. It uses Python's standard library and does not require a live service to inspect or validate the testbed.
+From this directory, run:
+
+```powershell
+python check_labels.py
+```
+
+The validator checks the exact 15-case inventory, case snapshots and changed-file paths, expected labels, documentation section references, deterministic split coverage, and the four harmless negative labels.

@@ -1,0 +1,11 @@
+{
+  "case_id": "10_prose_post_timeout",
+  "change_type": "default_value_change",
+  "changed_files": [
+    "src/fetchkit/client.py"
+  ],
+  "stale_sections": [
+    "docs/usage.md#Timeouts",
+    "docs/faq.md#How long until an upload gives up?"
+  ]
+}

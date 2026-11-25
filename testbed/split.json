@@ -1,0 +1,21 @@
+{
+  "development": [
+    "01_rename_timeout",
+    "03_remove_retries",
+    "05_default_get_timeout",
+    "08_config_rename_ttl",
+    "10_prose_post_timeout",
+    "12_harmless_local_var",
+    "14_harmless_verify_param",
+    "15_harmless_private_rename"
+  ],
+  "held_out": [
+    "02_rename_parse",
+    "04_remove_cache_get",
+    "06_default_retries",
+    "07_post_required_headers",
+    "09_config_timeout",
+    "11_config_base_url",
+    "13_harmless_docstring"
+  ]
+}

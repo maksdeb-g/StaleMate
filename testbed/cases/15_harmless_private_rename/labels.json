@@ -1,0 +1,8 @@
+{
+  "case_id": "15_harmless_private_rename",
+  "change_type": "private_helper_rename",
+  "changed_files": [
+    "src/fetchkit/client.py"
+  ],
+  "stale_sections": []
+}

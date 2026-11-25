@@ -1,0 +1,1 @@
+{"timeout": 45, "retries": 3, "cache_ttl": 300, "base_url": "https://api.example.com"}

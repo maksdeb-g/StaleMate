@@ -1,0 +1,10 @@
+{
+  "case_id": "04_remove_cache_get",
+  "change_type": "function_removal",
+  "changed_files": [
+    "src/fetchkit/cache.py"
+  ],
+  "stale_sections": [
+    "docs/usage.md#Caching responses"
+  ]
+}
