@@ -73,6 +73,11 @@ def _collect(source: str, path: str) -> tuple[dict[str, dict[str, Any]], list[di
                         "returns": _dump(node.returns) if node.returns else None,
                     },
                     "body": _dump(ast.Module(body=node.body, type_ignores=[])),
+                    "rename_eligible": not (
+                        len(node.body) == 1 and isinstance(node.body[0], (ast.Pass, ast.Expr))
+                        and (isinstance(node.body[0], ast.Pass) or isinstance(node.body[0].value, ast.Constant)
+                             and node.body[0].value.value is Ellipsis)
+                    ),
                 }
                 visit_body(node.body, name, False)
             elif isinstance(node, ast.ClassDef):
@@ -129,6 +134,8 @@ def _rename_fingerprint(info: dict[str, Any]) -> str | None:
     if "." in info.get("name", "") or info.get("name", "").startswith("_"):
         return None
     if info["kind"] == "function":
+        if not info.get("rename_eligible", True):
+            return None
         return info["body"] + "|" + info["signature"]["args"]
     if info["kind"] == "class":
         return info["body"]
