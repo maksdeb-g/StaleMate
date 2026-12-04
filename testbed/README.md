@@ -78,3 +78,26 @@ candidates = retriever.retrieve(query, threshold=0.0, top_k=5)
 \`\`\`
 
 The default threshold is \`0.0\`, which retains every section with non-zero lexical similarity; \`top_k\` is unlimited unless supplied. These are transparent retrieval defaults, not values optimized against the labels. If a stricter threshold or candidate limit is selected later, select it using development cases only and keep the held-out cases untouched. Retrieval candidates are evidence for later rule-based/hybrid decisions; this module does not decide whether documentation is stale.
+
+## Rule-based and hybrid decisions
+
+The hybrid component combines structured source-change records, the Markdown section index, optional exact-identifier baseline candidates, and TF-IDF retrieval evidence. It applies deterministic rules only when a change is matched to content actually present in a documentation section.
+
+Explicit rules cover documented function renames/removals, parameter renames/removals/kind/default changes (requiring both the owning function and parameter to appear in the same section), newly required parameters, documented behavior removal, and configuration key/value changes. Harmless local-variable, docstring/comment-only, optional-parameter, and private-helper rename changes are treated as suppressors.
+
+Decision precedence is fixed:
+
+1. A section-matched explicit rule produces \`stale\` with high confidence.
+2. A harmless-change rule suppresses weaker baseline or retrieval evidence and produces \`not_stale\`.
+3. Baseline or retrieval candidates without an explicit rule produce \`review\`, never an automatic stale flag.
+4. A section without matching evidence produces \`not_stale\`.
+
+Similarity is therefore a discovery signal, not proof of stale documentation. The default review threshold is \`0.15\`; it is a conservative initial setting, not a value optimized against held-out labels. Any calibration must use development cases only, and the chosen configuration must be frozen before held-out evaluation.
+
+Run with a JSON list of structured source-change records:
+
+\`\`\`powershell
+python -m stalemate.hybrid --changes results/changes.json --output results/hybrid/decisions.json
+\`\`\`
+
+The output contains a decision for every indexed section, rule evidence, baseline/retrieval evidence, a rationale, and the final stale/review section ID lists. Configuration-change records can be supplied using \`configuration_key_rename\` or \`configuration_value_change\` change types with a \`key\` or \`symbol\` field.
