@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from stalemate.baseline import index_markdown_sections, tokenize_identifiers
+from stalemate.baseline import index_markdown_sections
 from stalemate.retrieval import change_to_query, tokenize_text
 
 _EVIDENCE_MEANINGS = {
