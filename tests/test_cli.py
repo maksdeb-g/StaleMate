@@ -57,18 +57,37 @@ class CliTests(unittest.TestCase):
         (self.after / "config.json").write_text('{"timeout": 60}\n', encoding="utf-8")
         report = analyze(self.before, self.after, self.docs)
         self.assertTrue(any(
-            item["change_classification"] == ["configuration_value_change"]
+            "configuration_value_change" in item["change_classification"]
             for item in report["decisions"]
             if item["classification"] == "stale"
         ))
 
+    def test_configuration_key_rename_is_detected(self):
+        (self.before / "config.json").write_text(
+            '{"cache_ttl": 300, "timeout": 30}\\n', encoding="utf-8"
+        )
+        (self.after / "config.json").write_text(
+            '{"cache_lifetime": 300, "timeout": 30}\\n', encoding="utf-8"
+        )
+        (self.docs / "config.md").write_text(
+            "# Config\\n\\n## Cache settings\\n\\nThe cache_ttl option controls cache expiration.\\n",
+            encoding="utf-8",
+        )
+        report = analyze(self.before, self.after, self.docs)
+        stale = [
+            item for item in report["decisions"]
+            if item["classification"] == "stale"
+        ]
+        self.assertTrue(stale)
+        self.assertIn("configuration_key_rename", stale[0]["change_classification"])
+
     def test_harmless_change_completes_without_stale_flags(self):
         (self.before / "src" / "client.py").write_text(
-            "def fetch(timeout=30):\\n    value = timeout\\n    return value\\n",
+            "def fetch(timeout=30):\n    value = timeout\n    return value\n",
             encoding="utf-8",
         )
         (self.after / "src" / "client.py").write_text(
-            "def fetch(timeout=30):\\n    result = timeout\\n    return result\\n",
+            "def fetch(timeout=30):\n    result = timeout\n    return result\n",
             encoding="utf-8",
         )
         report = analyze(self.before, self.after, self.docs)
