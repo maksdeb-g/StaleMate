@@ -90,7 +90,7 @@ def _compare_json_values(
             old_path = f"{prefix}.{old_key}" if prefix else old_key
             new_path = f"{prefix}.{new_key}" if prefix else new_key
             changes.append(_json_change(
-                file_path, new_path, "configuration_key_rename",
+                file_path, f"{old_path} -> {new_path}", "configuration_key_rename",
                 before[old_key], after[new_key],
                 key=new_key, old_key=old_key, new_key=new_key,
             ))
@@ -251,7 +251,7 @@ def build_parser() -> argparse.ArgumentParser:
     check.add_argument("--after", type=Path, required=True, help="after source snapshot directory")
     check.add_argument("--docs", type=Path, required=True, help="Markdown documentation directory")
     check.add_argument(
-        "--format", choices=("text", "json"), default="text",
+        "--format", "--output-format", dest="format", choices=("text", "json"), default="text",
         help="stdout format (default: readable text report)",
     )
     check.add_argument(
