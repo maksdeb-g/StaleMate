@@ -64,13 +64,13 @@ class CliTests(unittest.TestCase):
 
     def test_configuration_key_rename_is_detected(self):
         (self.before / "config.json").write_text(
-            '{"cache_ttl": 300, "timeout": 30}\\n', encoding="utf-8"
+            '{"cache_ttl": 300, "timeout": 30}\n', encoding="utf-8"
         )
         (self.after / "config.json").write_text(
-            '{"cache_lifetime": 300, "timeout": 30}\\n', encoding="utf-8"
+            '{"cache_lifetime": 300, "timeout": 30}\n', encoding="utf-8"
         )
         (self.docs / "config.md").write_text(
-            "# Config\\n\\n## Cache settings\\n\\nThe cache_ttl option controls cache expiration.\\n",
+            "# Config\n\n## Cache settings\n\nThe cache_ttl option controls cache expiration.\n",
             encoding="utf-8",
         )
         report = analyze(self.before, self.after, self.docs)
