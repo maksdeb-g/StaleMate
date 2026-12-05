@@ -5,6 +5,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from stalemate.cli import analyze, main
 
@@ -60,6 +61,42 @@ class CliTests(unittest.TestCase):
             for item in report["decisions"]
             if item["classification"] == "stale"
         ))
+
+    def test_harmless_change_completes_without_stale_flags(self):
+        (self.before / "src" / "client.py").write_text(
+            "def fetch(timeout=30):\\n    value = timeout\\n    return value\\n",
+            encoding="utf-8",
+        )
+        (self.after / "src" / "client.py").write_text(
+            "def fetch(timeout=30):\\n    result = timeout\\n    return result\\n",
+            encoding="utf-8",
+        )
+        report = analyze(self.before, self.after, self.docs)
+        self.assertEqual(report["summary"]["stale_count"], 0)
+        self.assertEqual(report["summary"]["not_stale_count"], 1)
+
+    def test_empty_docs_directory_returns_invalid_input(self):
+        empty_docs = self.root / "empty-docs"
+        empty_docs.mkdir()
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr):
+            code = main([
+                "check", "--before", str(self.before), "--after", str(self.after),
+                "--docs", str(empty_docs),
+            ])
+        self.assertEqual(code, 2)
+        self.assertIn("No supported files", stderr.getvalue())
+
+    def test_internal_processing_failure_returns_one(self):
+        stderr = io.StringIO()
+        with patch("stalemate.cli.analyze", side_effect=RuntimeError("unexpected")):
+            with contextlib.redirect_stderr(stderr):
+                code = main([
+                    "check", "--before", str(self.before), "--after", str(self.after),
+                    "--docs", str(self.docs),
+                ])
+        self.assertEqual(code, 1)
+        self.assertIn("internal error: RuntimeError", stderr.getvalue())
 
     def test_missing_path_returns_invalid_input_exit_code(self):
         stderr = io.StringIO()
