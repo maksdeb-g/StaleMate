@@ -241,4 +241,4 @@ StaleMate uses semantic versioning for releases. The initial public release is p
 
 ## License
 
-The repository's license must be selected and added before public release. Until a license file is present, do not assume that the source code is available for reuse or redistribution.
+StaleMate is licensed under the [MIT License](LICENSE).
