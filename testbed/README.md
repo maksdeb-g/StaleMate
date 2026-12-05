@@ -145,3 +145,28 @@ The report command writes:
 - \`results/hybrid/evidence_report.txt\` — readable report containing summary counts and details for stale and review-candidate sections.
 
 The JSON output is sorted by section ID and serialized with sorted keys. Retrieval-only evidence remains review-only; the report does not rewrite documentation or claim that lexical similarity proves staleness.
+
+
+## Held-out evaluation
+
+Run the reproducible baseline-versus-hybrid evaluation from the repository root:
+
+\`\`\`powershell
+python -m stalemate.evaluate --testbed testbed --output results/evaluation
+\`\`\`
+
+The runner validates the fixed split and scores only the seven held-out cases. The eight development cases are not included in the reported metrics. The hybrid retrieval review threshold defaults to \`0.15\`; pass \`--threshold\` only when using a value selected without consulting held-out labels. Do not tune rules or thresholds against the held-out results.
+
+The primary evaluation unit is one documentation section in one case. Every held-out case uses the same universe of level-two Markdown sections from \`testbed/base/docs\`. The baseline predicts positive when exact identifier search returns a section. The hybrid predicts positive only when its final classification is \`stale\`. A \`review\` classification is not counted as confirmed stale documentation; a separate review-inclusive metric counts both \`stale\` and \`review\` as candidates.
+
+The report includes section-level and case-level confusion counts, precision, recall, false-positive rate, accuracy, per-case results, and exact-match status. The section-level counts are checked against the expected number of held-out cases multiplied by the section-universe size.
+
+Generated files under \`results/evaluation/\`:
+
+- \`predictions.json\` — per-case ground truth, extracted source/configuration changes, baseline candidates, hybrid decisions, and evidence reports.
+- \`metrics.json\` — evaluation protocol, fixed section universe, threshold, aggregate metrics, confusion matrices, and per-case metrics.
+- \`metrics.csv\` — aggregate and per-case section-level metrics in tabular form.
+- \`error_analysis.json\` — false-positive and false-negative sections with associated hybrid evidence where available.
+- \`results.md\` — concise methodology, result tables, error list, and limitations.
+
+The testbed contains only 15 controlled cases, of which seven are held out. These results are useful for comparing the two approaches on this dataset, but do not establish generalization to arbitrary repositories, programming languages, or documentation styles. In particular, indirect or prose-level references may not be captured by section-level labels or explicit identifier-based rules. Generated evaluation artifacts are not committed by default.
