@@ -117,7 +117,7 @@ def errors_for(system: str, preds: dict[str,set[str]], truth: dict[str,set[str]]
     return out
 
 def write_csv(path: Path, systems: dict[str,dict[str,Any]]) -> None:
-    fields=["system","scope","case_id","tp","fp","fn","tn","precision","recall","false_positive_rate","accuracy","exact_match"]
+    fields=["system","scope","case_id","tp","fp","fn","tn","precision","recall","false_positive_rate","accuracy","exact_match","actual_positive_sections","predicted_positive_sections"]
     with path.open("w",encoding="utf-8",newline="") as f:
         w=csv.DictWriter(f,fieldnames=fields); w.writeheader()
         for name,m in systems.items():
