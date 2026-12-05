@@ -203,3 +203,42 @@ Potential extensions include broader language support, richer configuration form
 ## AI-use disclosure
 
 AI assistance was used during development for planning, implementation support, code and test generation, debugging, documentation drafting, and review of project materials. The project author remains responsible for the final design, integration, validation, interpretation of results, and submitted work. See [AI_USE_LOG.md](AI_USE_LOG.md) for the development record. Adapt the final report disclosure to the exact format required by the course.
+
+## Install from Git
+
+Once the repository is publicly available, StaleMate can be installed directly from Git without copying its source files into another project.
+
+Install the current default branch:
+
+```bash
+python -m pip install "git+https://github.com/maksdeb-g/StaleMate.git"
+```
+
+For a reproducible installation, use a release tag after it has been published:
+
+```bash
+python -m pip install "git+https://github.com/maksdeb-g/StaleMate.git@v0.1.0"
+```
+
+Verify the installed command:
+
+```bash
+stalemate --help
+stalemate check --help
+```
+
+Run these commands from a directory outside the StaleMate checkout to confirm the console script is installed in the active Python environment. The tagged installation example becomes available after the corresponding release tag is created. The project does not currently publish a package to PyPI.
+
+## Versioning
+
+StaleMate uses semantic versioning for releases. The initial public release is planned as `v0.1.0`, indicating an initial, pre-1.0 interface that may change. Release tags should point to reviewed commits that pass the documented tests and representative end-to-end checks. Consumers who need reproducible installs should pin a tag rather than install the moving default branch.
+
+## Contributing and support
+
+- Read [CONTRIBUTING.md](CONTRIBUTING.md) before proposing changes.
+- Read [SUPPORT.md](SUPPORT.md) for bug reports, questions, and usage help.
+- Read [SECURITY.md](SECURITY.md) for responsible vulnerability reporting.
+
+## License
+
+StaleMate is licensed under the [MIT License](LICENSE).
