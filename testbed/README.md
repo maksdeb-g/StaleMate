@@ -101,3 +101,28 @@ python -m stalemate.hybrid --changes results/changes.json --output results/hybri
 \`\`\`
 
 The output contains a decision for every indexed section, rule evidence, baseline/retrieval evidence, a rationale, and the final stale/review section ID lists. Configuration-change records can be supplied using \`configuration_key_rename\` or \`configuration_value_change\` change types with a \`key\` or \`symbol\` field.
+
+
+## Evidence traces and human-readable reports
+
+The evidence report expands each hybrid section decision into an auditable record. It includes the section ID and heading, stale/review/not-stale classification, explanation, confidence and evidence-level meanings, related source changes, before/after values, source line locations, applied rules, baseline matches, TF-IDF evidence, and excerpts from the matched documentation text.
+
+Confidence labels are descriptive rather than calibrated probabilities:
+
+- high means a deterministic rule matched or suppressed a change; it is not a probability estimate.
+- low means lexical evidence makes the section a review candidate, not a confirmed stale section.
+- none means no supporting evidence was found.
+
+Generate the hybrid decisions first, then build the report from the same structured change records:
+
+\`\`\`powershell
+python -m stalemate.hybrid --changes results/changes.json --output results/hybrid/decisions.json
+python -m stalemate.report --changes results/changes.json --decisions results/hybrid/decisions.json --docs testbed/base/docs
+\`\`\`
+
+The report command writes:
+
+- \`results/hybrid/evidence_report.json\` — complete, stable, machine-readable evidence for every indexed section.
+- \`results/hybrid/evidence_report.txt\` — readable report containing summary counts and details for stale and review-candidate sections.
+
+The JSON output is sorted by section ID and serialized with sorted keys. Retrieval-only evidence remains review-only; the report does not rewrite documentation or claim that lexical similarity proves staleness.
