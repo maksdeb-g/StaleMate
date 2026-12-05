@@ -1,4 +1,5 @@
 """Tests for reproducible held-out evaluation."""
+import csv
 import json
 import tempfile
 import unittest
@@ -103,6 +104,12 @@ class EvaluationDatasetTests(unittest.TestCase):
             self.assertEqual(saved, metrics)
             predictions = json.loads((output / "predictions.json").read_text(encoding="utf-8"))
             self.assertEqual(set(predictions["evaluation_cases"]), set(metrics["held_out_case_ids"]))
+            with (output / "metrics.csv").open(encoding="utf-8", newline="") as stream:
+                rows = list(csv.DictReader(stream))
+            case_rows = [row for row in rows if row["scope"] == "case"]
+            self.assertEqual(len(case_rows), 7 * 3)
+            self.assertIn("actual_positive_sections", case_rows[0])
+            self.assertIn("predicted_positive_sections", case_rows[0])
 
 
 if __name__ == "__main__":
