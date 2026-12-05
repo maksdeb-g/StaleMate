@@ -191,7 +191,3 @@ testbed/         Synthetic FetchKit snapshots, docs, labels, and fixed split
 ## Future work
 
 Potential extensions include broader language support, richer configuration formats, stronger handling of paraphrased documentation, evaluation on larger real-world repositories, and a separate GitHub Action wrapper. These are future directions and are not part of the current implemented core.
-
-## AI-use disclosure
-
-AI assistance was used during development for planning, implementation support, code and test generation, debugging, documentation drafting, and review of project materials. The project author remains responsible for the final design, integration, validation, interpretation of results, and submitted work. See [AI_USE_LOG.md](AI_USE_LOG.md) for the development record. Adapt the final report disclosure to the exact format required by the course.
