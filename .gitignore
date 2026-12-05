@@ -6,3 +6,20 @@ __pycache__/
 venv/
 .pytest_cache/
 results/baseline/
+
+# Local environments and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Build and test artifacts
+build/
+dist/
+.coverage
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+results/
