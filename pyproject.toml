@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stalemate-docs"
+version = "0.1.0"
+description = "A hybrid rule-and-retrieval approach to stale documentation"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+stalemate = "stalemate.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["stalemate*"]
