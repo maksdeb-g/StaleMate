@@ -179,12 +179,6 @@ Generated results are not committed by default.
 - The testbed is small and synthetic. Seven held-out cases are insufficient to support broad generalization claims.
 - A `review` or `stale` label is a signal for human inspection, not proof that documentation is incorrect.
 
-## Project report and presentation
-
-- [Final project report draft](docs/FINAL_REPORT.md)
-- [Presentation outline](docs/PRESENTATION_OUTLINE.md)
-
-The report and outline summarize implemented features and the recorded evaluation. Review them against the course rubric and update any required author, course, or formatting details before submission.
 
 ## Project structure
 
@@ -192,8 +186,6 @@ The report and outline summarize implemented features and the recorded evaluatio
 stalemate/       Core extraction, baseline, retrieval, hybrid, CLI, reports, evaluation
 tests/           Unit and integration tests
 testbed/         Synthetic FetchKit snapshots, docs, labels, and fixed split
-docs/            Project report and presentation notes
-AI_USE_LOG.md    Record of AI assistance used during development
 ```
 
 ## Future work
