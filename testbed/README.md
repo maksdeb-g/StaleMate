@@ -2,6 +2,25 @@
 
 This directory contains the controlled source snapshot and documentation corpus used to evaluate StaleMate.
 
+
+## End-to-end CLI (recommended)
+
+Install StaleMate from the repository root with `python -m pip install -e .`, then run the complete pipeline against a stale case:
+
+```powershell
+stalemate check --before testbed\base --after testbed\cases\01_rename_timeout\after --after-overlay --docs testbed\base\docs
+```
+
+Run a harmless case to confirm that it does not produce a stale flag:
+
+```powershell
+stalemate check --before testbed\base --after testbed\cases\12_harmless_local_var\after --after-overlay --docs testbed\base\docs
+```
+
+The case `after/` directories contain only changed files. The `--after-overlay` option reconstructs a complete after snapshot by copying the before directory and overlaying those changed files. For complete after snapshots, omit this option. Use `--format json` to print JSON to stdout; both JSON and text reports are saved under `results/` by default.
+
+The component-level commands below remain available for testing individual pipeline stages.
+
 ## Layout
 
 - \`base/\` — unchanged reference snapshot, including the four Markdown documents.
