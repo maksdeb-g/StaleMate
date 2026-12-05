@@ -124,9 +124,9 @@ Further work could expand language and configuration support, improve handling o
 
 ## 10. AI-use disclosure
 
-The developer led the development of StaleMate by defining the project requirements, setting priorities, directing the implementation workflow, and making the design and integration decisions. ChatGPT was used as an assistant for planning and reviewing the implementation approach, generating initial code and test drafts, investigating issues reported during local testing, and preparing documentation drafts.
+The developer led the development of StaleMate by defining the project requirements, setting priorities, directing the implementation workflow, and making the design and integration decisions. ChatGPT was used as an assistant for planning, implementation support, preparing test and documentation drafts, and investigating issues encountered during development.
 
-The developer reviewed the generated code and suggestions rather than accepting them automatically, ran the project locally, checked test and evaluation outputs, identified missing or incorrect behavior, and made or requested the necessary changes before considering work ready for review or merge. The developer remains responsible for the final codebase, validation, interpretation of results, and submitted work.
+The developer personally reviewed the code and proposed changes, ran the project locally, checked test and evaluation outputs, identified missing or incorrect behavior, and made or requested the necessary corrections. ChatGPT also assisted with the GitHub workflow by helping prepare commits and open pull requests under the developer's direction. The developer decided what changes to accept and when work was ready for a pull request or merge, and remains responsible for the final codebase, validation, interpretation of results, and submitted work.
 
 A more detailed activity record is provided in `AI_USE_LOG.md`. This disclosure should be aligned with the exact format required by the course before submission.
 
