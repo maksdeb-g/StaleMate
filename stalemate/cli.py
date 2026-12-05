@@ -20,13 +20,6 @@ class InputError(ValueError):
     """Raised when a user-supplied input cannot be analyzed safely."""
 
 
-def _supported_files(root: Path) -> list[Path]:
-    return sorted(
-        path for path in root.rglob("*")
-        if path.is_file() and path.suffix.casefold() in {".py", ".json"}
-    )
-
-
 def _validate_directory(path: Path, label: str, suffixes: set[str]) -> list[Path]:
     if not path.exists():
         raise InputError(f"{label} directory does not exist: {path}")
@@ -285,8 +278,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         args.output_dir.mkdir(parents=True, exist_ok=True)
         json_path = args.output_dir / "evidence_report.json"
         text_path = args.output_dir / "evidence_report.txt"
-        # Rebuild the text from the exact same report object written to JSON.
-        from stalemate.report import write_report_files
+        # Write both formats from the exact same report object.
         write_report_files(report, json_path, text_path)
 
         if args.format == "json":
